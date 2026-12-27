@@ -1,0 +1,13 @@
+*
+!requirements.txt
+!core.py
+!pipeline.py
+!dags
+!dags/**
+!dashboard.py
+!transform
+!transform/**
+
+transform/target
+transform/logs
+transform/.user.yml

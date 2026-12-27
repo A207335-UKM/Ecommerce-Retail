@@ -1,0 +1,7 @@
+name: pilot
+version: '1.0'
+config-version: 2
+profile: pilot
+models:
+  pilot:
+    +materialized: table

@@ -1,0 +1,57 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: ${ADMIN_PASSWORD:?run setup first}
+      POSTGRES_DB: pilot
+      ENGINEER_PASSWORD: ${ENGINEER_PASSWORD}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+    volumes:
+      - warehouse:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01.sql:ro
+      - ./db/passwords.sh:/docker-entrypoint-initdb.d/02.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d pilot"]
+      interval: 5s
+      retries: 30
+  store:
+    image: bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
+    entrypoint: ["minio"]
+    command: server /bitnami/minio/data
+    environment:
+      MINIO_ROOT_USER: pilotstorage
+      MINIO_ROOT_PASSWORD: ${STORE_PASSWORD}
+    volumes: [bronze:/bitnami/minio/data]
+  airflow:
+    image: my-pilot:local
+    build: .
+    command: standalone
+    depends_on:
+      db: {condition: service_healthy}
+      store: {condition: service_started}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - ./Shopee_MY_Data.xlsx:/opt/pilot/data/Shopee_MY_Data.xlsx:ro
+      - metadata:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      ENGINEER_PASSWORD: ${ENGINEER_PASSWORD}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+      STORE_USER: pilotstorage
+      STORE_PASSWORD: ${STORE_PASSWORD}
+  dashboard:
+    image: my-pilot:local
+    pull_policy: never
+    depends_on: [airflow]
+    entrypoint: ["/opt/pilot/venv/bin/streamlit", "run", "/opt/pilot/dashboard.py", "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+    ports: ["127.0.0.1:8501:8501"]
+    environment:
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+volumes:
+  warehouse:
+  bronze:
+  metadata:
