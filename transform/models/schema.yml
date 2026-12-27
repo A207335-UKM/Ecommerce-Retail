@@ -1,0 +1,32 @@
+version: 2
+sources:
+  - name: silver
+    schema: silver
+    tables: [{name: reviews}]
+models:
+  - name: dim_date
+    columns:
+      - {name: date_id, tests: [unique, not_null]}
+  - name: dim_topic
+    columns:
+      - {name: topic_id, tests: [unique, not_null]}
+  - name: dim_channel
+    columns:
+      - {name: channel_id, tests: [unique, not_null]}
+  - name: fct_review
+    columns:
+      - {name: review_id, tests: [unique, not_null]}
+      - name: topic_id
+        tests:
+          - not_null
+          - relationships: {to: "ref('dim_topic')", field: topic_id}
+          - accepted_values:
+              values: [Delivery, Packaging, Fit, Contents, Quality, Checkout, Rewards, Interface, Other]
+      - name: channel_id
+        tests:
+          - not_null
+          - relationships: {to: "ref('dim_channel')", field: channel_id}
+          - accepted_values: {values: [App, Product]}
+      - name: date_id
+        tests:
+          - relationships: {to: "ref('dim_date')", field: date_id}

@@ -1,0 +1,12 @@
+pilot:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('PILOT_DB_HOST','db') }}"
+      port: "{{ env_var('PILOT_DB_PORT','5432') | int }}"
+      user: engineer
+      password: "{{ env_var('ENGINEER_PASSWORD') }}"
+      dbname: "{{ env_var('PILOT_DB_NAME','pilot') }}"
+      schema: gold
+      threads: 2
