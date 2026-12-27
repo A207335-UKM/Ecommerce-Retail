@@ -6,7 +6,7 @@ The pilot helps a seller prioritise product complaints and prepare support respo
 
 ## Fresh GitHub Codespace
 
-1. Select the group49/platform branch. Create a Linux Codespace with at least two cores and 8 GB RAM. Wait for the container to finish setting up. Keep all forwarded ports private. The supplied Shopee_MY_Data.xlsx must be in the project root. Only use a copy you are authorised to process.
+1. Select the group49/platform branch. Create a Linux Codespace with at least two cores and 8 GB RAM. Use the default Codespaces image with Docker already installed. Wait for the container to finish setting up. Keep all forwarded ports private. The supplied Shopee_MY_Data.xlsx must be in the project root. Only use a copy you are authorised to process.
 2. In the repository root run the following commands. The first build downloads the service images, Python packages and a checksummed multilingual model. Initial downloads can take several minutes.
 
 ```bash
@@ -21,6 +21,8 @@ bash verify.sh
 5. For subsequent live demonstrations click Trigger in Airflow or use `bash demo.sh`. Inspect the current run before presenting results. Stop services with `docker compose stop` and stop the Codespace when finished. Daily runs require running services. Resume with `docker compose start`.
 
 ## What to check
+
+The pilot uses the pinned Bitnami archive build of MinIO on an internal network. The build is for classroom use only. Review ongoing image support before any operational deployment.
 
 The expected reference counts are 86 product reviews, 8 app summaries, 94 fact rows and 384 dimensions per vector. The source marks 20 product reviews with at least one negative opinion. The reference sample has three app summaries within two days of an all-jurisdiction holiday. These samples cannot establish a seasonal effect.
 

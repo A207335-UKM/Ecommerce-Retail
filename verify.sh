@@ -10,7 +10,7 @@ done
 if [ "$ready" != 1 ]; then af dags list-import-errors; exit 1; fi
 af dags unpause shopee_my
 id="verify_$(date -u +%Y%m%dT%H%M%S)"
-af dags trigger -r "$id" shopee_my
+af dags trigger -r "$id" shopee_my >/dev/null
 echo "Tracking $id"
 state=unknown
 for attempt in {1..80}; do
@@ -19,10 +19,19 @@ for attempt in {1..80}; do
   case "$state" in success|failed) break;; esac
   sleep 8
 done
-af tasks states-for-dag-run shopee_my "$id"
+af tasks states-for-dag-run shopee_my "$id" -o json | python3 -c "import json,sys; [print(v['task_id'].ljust(24),v['state']) for v in json.load(sys.stdin)]"
 [ "$state" = success ] || { echo 'Open the task logs on port 8080.'; exit 1; }
 docker compose exec -T db psql -U postgres -d pilot -v ON_ERROR_STOP=1 -c 'select count(*) as reviews, min(vector_dims(embedding)) as dimensions from silver.reviews' -c 'select count(*) as facts from gold.fct_review' -c "select segment,topic,sum(n) as reviews from gold.summary where segment in ('Negative','Near holiday') group by 1,2 order by 1,3 desc,2"
 docker compose exec -T airflow /opt/pilot/venv/bin/python /opt/pilot/pipeline.py access
+docker compose exec -T dashboard /opt/pilot/venv/bin/python -c '
+from streamlit.testing.v1 import AppTest
+app=AppTest.from_file("/opt/pilot/dashboard.py").run(timeout=45)
+assert not app.exception
+print("Streamlit metrics:",[x.value for x in app.metric])
+print("Near holiday:",app.dataframe[0].value.n.sum())
+app.radio[0].set_value("Outside").run(timeout=45)
+assert not app.exception
+print("Outside:",app.dataframe[0].value.n.sum())'
 curl -fsS http://localhost:8501/_stcore/health
 echo
 echo "Verified $id. Open private port 8501 to view the dashboard."
