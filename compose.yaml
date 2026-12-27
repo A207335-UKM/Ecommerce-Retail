@@ -15,12 +15,13 @@ services:
       interval: 5s
       retries: 30
   store:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
-    command: server /data
+    image: bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
+    entrypoint: ["minio"]
+    command: server /bitnami/minio/data
     environment:
       MINIO_ROOT_USER: pilotstorage
       MINIO_ROOT_PASSWORD: ${STORE_PASSWORD}
-    volumes: [bronze:/data]
+    volumes: [bronze:/bitnami/minio/data]
   airflow:
     image: my-pilot:local
     build: .
