@@ -1,0 +1,29 @@
+name: pilot-checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pandas==2.2.3 openpyxl==3.1.5 numpy==1.26.4
+      - run: python -m compileall -q core.py pipeline.py dashboard.py dags && python checks.py
+      - run: ADMIN_PASSWORD=test ENGINEER_PASSWORD=test ANALYST_PASSWORD=test STORE_PASSWORD=test docker compose config --quiet
+
+  integration:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/group49/platform'
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the platform
+        run: bash setup.sh
+      - name: Verify a live DAG run and analyst access
+        run: bash verify.sh
+      - name: Check services
+        if: always()
+        run: docker compose ps -a
