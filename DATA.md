@@ -10,21 +10,21 @@ Apps and Users match on a workbook-local reviewer reference. Display codes have 
 
 ## Clothing simulation
 
-DemoUsers has 400 fictional profiles. DemoReviews has 1,200 fictional reviews. Every row has origin Simulated. The SIM-U prefix identifies fictional reviewers and SIM-R identifies reviews. The first 400 reviews cover each profile once. The remaining 800 reuse profiles. A seeded pseudo-random sequence (3213) chooses profile attributes, products, sizes and ratings. Sentence templates vary by rating. Repeated phrases are expected.
+DemoUsers has 400 fictional profiles. DemoReviews has 2,000 fictional reviews. Every row has origin Simulated. The SIM-U prefix identifies fictional reviewers and SIM-R identifies reviews. The first 400 reviews cover each profile once. The remaining 1,600 reuse profiles. Seeded pseudo-random sequences (3213 and 493213) chooses profile attributes, products, sizes and ratings. Sentence templates vary by rating. Repeated phrases are expected. SIM-R1201 through SIM-R2000 add 800 longer comments tied to specific garments.
 
 | Garment | Simulated reviews |
 | --- | ---: |
-| Jackets | 177 |
-| Shirts | 159 |
-| Jeans | 151 |
-| Trousers | 148 |
-| Dresses | 145 |
-| Skirts | 141 |
-| T-shirts | 140 |
-| Hoodies | 139 |
+| Jackets | 277 |
+| Shirts | 259 |
+| Jeans | 251 |
+| Trousers | 248 |
+| Dresses | 245 |
+| Skirts | 241 |
+| T-shirts | 240 |
+| Hoodies | 239 |
 
 Each category has ten item codes. Sizes range from XS to XXL. Ratings range from 1 to 5. A 1–2 star indicator is used only for the simulation. Original complaints use the source NEG annotations. Original and simulated rates must never be pooled.
 
 ## Demonstration
 
-Open port 8501. On Original sample, show the category clues, reviewer codes and language, then compare the holiday groups. On Simulated, select Dresses, narrow the age band, and choose a reviewer code to inspect the matching records. The top three metrics always refer to the original sample. The four metrics inside the simulation refer to the selected clothing type, age and region. The reviewer selector narrows only the detail table.
+Open port 8501. The original metrics, complaint chart and holiday selector use the same 94 source records as before. Open User comments and product details below the charts. Choose Clothing for simulated reviews, App for the eight paraphrased summaries or Products for the 86 opinion records. Filter by clothing type or search for a local reviewer code. The simulation does not change the original figures.

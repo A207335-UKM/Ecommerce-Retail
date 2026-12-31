@@ -68,20 +68,20 @@ def embed():
         c.execute('DELETE FROM silver.reviews')
         execute_values(c,'INSERT INTO silver.reviews VALUES %s',rows)
         c.execute('SELECT count(*) FROM silver.reviews WHERE vector_dims(embedding)=384')
-        require(c.fetchone()[0]==len(df)==1294,'incomplete vectors')
+        require(c.fetchone()[0]==len(df)==2094,'incomplete vectors')
         print('Stored all',len(df),'reviews')
 def access():
     import psycopg2
     with db('engineer') as conn, conn.cursor() as c:
         c.execute('select count(*) from silver.reviews')
-        require(c.fetchone()[0]==1294,'engineer read')
+        require(c.fetchone()[0]==2094,'engineer read')
     conn=db('analyst')
     conn.autocommit=True
     with conn.cursor() as c:
         c.execute('select sum(n) from gold.summary')
         require(c.fetchone()[0]==94,'aggregate access')
         c.execute("select count(*),count(distinct reviewer_code) from gold.review_profiles where origin='Simulated'")
-        require(c.fetchone()==(1200,400),'demo access')
+        require(c.fetchone()==(2000,400),'demo access')
         for sql in ['select * from silver.review_context limit 0','delete from gold.review_profiles where false','select * from silver.reviews limit 0','select * from gold.fct_review limit 0',
                     'delete from gold.summary where false']:
             try: c.execute(sql)

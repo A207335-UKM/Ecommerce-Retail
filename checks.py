@@ -10,7 +10,10 @@ class Checks(unittest.TestCase):
         self.assertEqual((len(d[d.channel!="Demo"]),sum(d.neg>0),d.holiday.notna().sum()),(94,20,3))
         self.assertFalse({'reviewer_ref','masked_alias','view_locale'} & set(d.columns))
     def test_simulation(self):
-        self.assertEqual(len(clean(self.w,self.h)),1294)
+        self.assertEqual(len(clean(self.w,self.h)),2094)
+        extra=self.w['DemoReviews'].iloc[1200:]
+        self.assertEqual(extra.review_text.nunique(),800)
+        self.assertTrue(extra.review_text.str.len().min()>40)
         d=context(self.w)
         self.assertEqual(d[d.origin=='Simulated'].reviewer_code.nunique(),400)
         self.assertEqual((d.category=='Unknown').sum(),64)

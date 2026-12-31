@@ -80,7 +80,7 @@ def clean(w, calendar):
                 (r.category!='Unknown' and bool(r.evidence.strip()) and r.evidence.lower() in r.aspect_opinion_text.lower()),'category evidence')
     demo=w['DemoReviews']
     users=w['DemoUsers']
-    require(len(demo)==1200 and len(users)==400 and not demo.isna().any().any() and not users.isna().any().any(),'demo coverage')
+    require(len(demo)==2000 and len(users)==400 and not demo.isna().any().any() and not users.isna().any().any(),'demo coverage')
     require(users.user_id.is_unique and demo.review_id.is_unique and users.user_id.str.fullmatch('SIM-U[0-9]{3}').all()
             and demo.review_id.str.fullmatch('SIM-R[0-9]{4}').all() and set(users.user_id)==set(demo.user_id),'demo keys')
     require(demo.origin.eq('Simulated').all() and users.origin.eq('Simulated').all(),'demo provenance')

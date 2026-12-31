@@ -28,17 +28,21 @@ from streamlit.testing.v1 import AppTest
 app=AppTest.from_file("/opt/pilot/dashboard.py").run(timeout=45)
 assert not app.exception
 print("Streamlit metrics:",[x.value for x in app.metric])
-assert app.metric[0].value=="86"
-assert app.selectbox[0].value=="All clothing"
-app.selectbox[0].set_value("Dresses").run(timeout=45)
-assert not app.exception and app.metric[3].value=="145"
-print("Simulated dresses:",app.metric[3].value)
-assert next(x.value for x in app.dataframe if "segment" not in x.value and "holiday" in x.value).n.sum()==3
-print("Near holiday:",next(x.value for x in app.dataframe if "segment" not in x.value and "holiday" in x.value).n.sum())
+assert [x.value for x in app.metric]==["86","20","3 / 8"]
+assert app.title[0].value=="What should the seller fix first?"
+assert not app.tabs
+assert app.dataframe[0].value.n.sum()==3
+assert len(app.dataframe[1].value)==2000
+assert app.dataframe[1].value.comment_text.notna().all()
+app.selectbox[1].set_value("Dresses").run(timeout=45)
+assert not app.exception and len(app.dataframe[1].value)==245
+app.selectbox[0].set_value("App · Original summaries").run(timeout=45)
+assert not app.exception and len(app.dataframe[1].value)==8
+app.selectbox[0].set_value("Products · Original phrases").run(timeout=45)
+assert not app.exception and len(app.dataframe[1].value)==86
 app.radio[0].set_value("Outside").run(timeout=45)
-assert not app.exception
-print("Outside:",next(x.value for x in app.dataframe if "segment" not in x.value and "holiday" in x.value).n.sum())
-assert next(x.value for x in app.dataframe if "segment" not in x.value and "holiday" in x.value).n.sum()==5'
+assert not app.exception and app.dataframe[0].value.n.sum()==5
+print("Original dashboard and comment filters passed")'
 curl -fsS http://localhost:8501/_stcore/health
 echo
 echo "Verified $id. Open private port 8501 to view the dashboard."
