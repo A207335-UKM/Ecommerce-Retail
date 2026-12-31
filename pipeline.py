@@ -52,9 +52,7 @@ def db(user):
 def embed():
     from psycopg2.extras import execute_values
     base=pd.DataFrame(json.loads(get('silver/reviews.json')))
-    # Encode separately so new examples cannot alter the pilot's batch composition.
-    folder=model()
-    df=pd.concat([enrich(base[base.channel!='Demo'],folder),enrich(base[base.channel=='Demo'],folder)],ignore_index=True)
+    df=enrich(base,model())
     meta=json.loads(get('silver/context.json'))
     rows=[tuple(json.dumps(v) if isinstance(v,list) else v for v in row.values())
           for row in json.loads(df.to_json(orient='records',double_precision=14))]
@@ -68,20 +66,20 @@ def embed():
         c.execute('DELETE FROM silver.reviews')
         execute_values(c,'INSERT INTO silver.reviews VALUES %s',rows)
         c.execute('SELECT count(*) FROM silver.reviews WHERE vector_dims(embedding)=384')
-        require(c.fetchone()[0]==len(df)==2094,'incomplete vectors')
+        require(c.fetchone()[0]==len(df)==1068,'incomplete vectors')
         print('Stored all',len(df),'reviews')
 def access():
     import psycopg2
     with db('engineer') as conn, conn.cursor() as c:
         c.execute('select count(*) from silver.reviews')
-        require(c.fetchone()[0]==2094,'engineer read')
+        require(c.fetchone()[0]==1068,'engineer read')
     conn=db('analyst')
     conn.autocommit=True
     with conn.cursor() as c:
         c.execute('select sum(n) from gold.summary')
-        require(c.fetchone()[0]==94,'aggregate access')
-        c.execute("select count(*),count(distinct reviewer_code) from gold.review_profiles where origin='Simulated'")
-        require(c.fetchone()==(2000,400),'demo access')
+        require(c.fetchone()[0]==1068,'aggregate access')
+        c.execute("select count(*) from gold.review_profiles where channel_id='Product'")
+        require(c.fetchone()[0]==1060,'product coverage')
         for sql in ['select * from silver.review_context limit 0','delete from gold.review_profiles where false','select * from silver.reviews limit 0','select * from gold.fct_review limit 0',
                     'delete from gold.summary where false']:
             try: c.execute(sql)

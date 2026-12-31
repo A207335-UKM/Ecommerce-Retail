@@ -2,19 +2,13 @@
 
 TTTC3213 · Group 49
 
-## Product categories and reviewer profiles
+## Which issues should the seller check first?
 
-The original sample covers **mixed merchandise** and feedback about the Shopee Malaysia app. It supports a seller's review of complaint topics and support questions around nationwide holidays. A separate **clothing simulation** tests category filters and reviewer profiles with repeat customers.
+We analysed **1,060 distinct Shopee Malaysia product review texts** from the [pinned annotated dataset](https://huggingface.co/datasets/kensvin/shopee-malaysia-reviews/tree/62357c7c150222551356e3741e9a2c59ed987b13). One duplicate was excluded. The workbook preserves the first 86 product IDs and adds 974 reviews. Eight dated app summaries are analysed separately for holiday support.
 
-| Scope | Reviews | Product details | Reviewer information |
-| --- | ---: | --- | --- |
-| Original products | 86 | 22 inferred from phrases, 64 unknown | Unavailable |
-| Original app | 8 | Shopee MY app | Local display code, interface language and helpful votes |
-| Simulated clothing | 2,000 | 8 types, 80 fictional items and 6 garment sizes | 400 fictional profiles with age bands and regions |
+Of these product reviews, 255 (24.1%) include a negative opinion. The local model run assigned 51 to Delivery and 48 to Quality. Check late shipments and item defects first. The sample contains mixed merchandise and cannot establish seller-wide rates.
 
-The pipeline processes 2,094 records. Only the 94 original records contribute to the findings. The 11 incomplete product annotations remain in Exclusions. There is no verified link between product reviewers and app reviewers.
-
-The original complaints include six Fit and five Contents cases out of 20 reviews with negative opinions. The Fit topic also captures non-clothing size issues. It cannot establish that a product is apparel. In the workbook, P21 mentions a shirt, P42 mentions heels and P17 mentions books. A comment about delivery alone stays Unknown.
+Download [the offline dashboard](Shopee_MY_Dashboard.html) and open it in a browser. See [data provenance](DATA.md) for the counting rules. Run python check_source.py with pandas and openpyxl installed to verify the product records against the pinned release.
 
 ## Fresh GitHub Codespace
 
@@ -29,7 +23,7 @@ bash verify.sh
 ```
 
 3. The verification script waits for Airflow, enables the daily schedule, starts a manual run, prints the five task states, checks the gold totals and analyst grants and probes Streamlit. An initial scheduled run can execute before the manual run. Wait for the run ID printed by the script. The live holiday API is required.
-4. Open private port 8501 and refresh after the final task. Compare Near holiday with Outside. To view the DAG at private port 8080, use the standalone admin account. Retrieve the password privately with `docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt`. Keep credentials private. Expand User comments and product details below the original charts. Choose Dresses to see 245 simulated examples. Search by comment or local code.
+4. Open private port 8501 and refresh after the final task. Compare Near holiday with Outside. To view the DAG at private port 8080, use the standalone admin account. Retrieve the password privately with `docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt`. Keep credentials private. Expand User comments and product details below the original charts. Search product phrases or switch to the eight app summaries.
 5. For subsequent live demonstrations click Trigger in Airflow or use `bash demo.sh`. Inspect the current run before presenting results. Stop services with `docker compose stop` and stop the Codespace when finished. Daily runs require running services. Resume with `docker compose start`.
 
 ## Verification and data boundaries
@@ -38,7 +32,7 @@ bash verify.sh
 - The Airflow DAG runs at 06:00 Kuala Lumpur time with two retries at two-minute intervals. PostgreSQL stores two 384-dimensional vectors per record. For original products, negative phrases take priority for topic matching. Product types come from explicit phrases or the simulation design.
 - dbt builds six models and runs 18 tests. A successful build reports 24 passes. The analyst can read gold.summary and gold.review_profiles. The profile table includes cleaned opinion phrases, app summaries and simulated comments. It excludes vectors and source aliases. Five forbidden operations are checked.
 - Run `python checks.py` for nine input tests. The profiling notebook reads the revised workbook. The original 40-row agreement exercise applies only to the pilot. Keep the evaluation files private.
-- The clothing simulation has no evidential value for customer behaviour. See [Data dictionary](DATA.md) for fields, missing values and source limitations.
+- See [Data dictionary](DATA.md) for fields, missing values and source limitations.
 
 ## Data terms and credits
 

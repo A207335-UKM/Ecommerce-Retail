@@ -26,7 +26,7 @@ models:
         tests:
           - not_null
           - relationships: {to: "ref('dim_channel')", field: channel_id}
-          - accepted_values: {values: [App, Product, Demo]}
+          - accepted_values: {values: [App, Product]}
       - name: date_id
         tests:
           - relationships: {to: "ref('dim_date')", field: date_id}

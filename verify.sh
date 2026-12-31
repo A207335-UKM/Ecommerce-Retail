@@ -28,18 +28,16 @@ from streamlit.testing.v1 import AppTest
 app=AppTest.from_file("/opt/pilot/dashboard.py").run(timeout=45)
 assert not app.exception
 print("Streamlit metrics:",[x.value for x in app.metric])
-assert [x.value for x in app.metric]==["86","20","3 / 8"]
+assert [x.value for x in app.metric]==["1,060","255","3 / 8"]
 assert app.title[0].value=="What should the seller fix first?"
 assert not app.tabs
 assert app.dataframe[0].value.n.sum()==3
-assert len(app.dataframe[1].value)==2000
+assert len(app.dataframe[1].value)==1060
 assert app.dataframe[1].value.comment_text.notna().all()
-app.selectbox[1].set_value("Dresses").run(timeout=45)
-assert not app.exception and len(app.dataframe[1].value)==245
 app.selectbox[0].set_value("App · Original summaries").run(timeout=45)
 assert not app.exception and len(app.dataframe[1].value)==8
 app.selectbox[0].set_value("Products · Original phrases").run(timeout=45)
-assert not app.exception and len(app.dataframe[1].value)==86
+assert not app.exception and len(app.dataframe[1].value)==1060
 app.radio[0].set_value("Outside").run(timeout=45)
 assert not app.exception and app.dataframe[0].value.n.sum()==5
 print("Original dashboard and comment filters passed")'

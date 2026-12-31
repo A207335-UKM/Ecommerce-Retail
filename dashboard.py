@@ -28,7 +28,7 @@ neg=prod[prod.segment=='Negative']
 apps=data[data.channel=='App']
 near=apps[apps.segment=='Near holiday']
 a,b,c=st.columns(3)
-a.metric('Usable product reviews',int(prod.n.sum()))
+a.metric('Product reviews',f'{int(prod.n.sum()):,}')
 b.metric('With a negative opinion',int(neg.n.sum()))
 c.metric('App summaries near holidays',f'{near.n.sum()} / {apps.n.sum()}')
 l,r=st.columns(2)
@@ -44,32 +44,24 @@ with r:
     selected=apps[apps.segment==choice]
     st.dataframe(selected[['topic','holiday','n','votes']].sort_values('n',ascending=False),hide_index=True,use_container_width=True)
     st.caption('Near means within two days either side. Votes measure helpfulness. App topics include positive experiences.')
-st.info('Small convenience sample. Product dates are unknown. The calendar comparison cannot establish a holiday effect.')
+st.info('One duplicate product review was excluded. Product dates are unknown. The calendar comparison cannot establish a holiday effect.')
 
 with st.expander('User comments and product details'):
-    st.caption('The charts above use only the original sample. Clothing comments and profiles marked Simulated are fictional.')
-    source=st.selectbox('Reviews',['Clothing · Simulated','App · Original summaries','Products · Original phrases'])
-    channel={'Clothing · Simulated':'Demo','App · Original summaries':'App','Products · Original phrases':'Product'}[source]
+    source=st.selectbox('Reviews',['Products · Original phrases','App · Original summaries'])
+    channel='App' if source.startswith('App') else 'Product'
     rows=profiles[profiles.channel_id==channel].copy()
-    if channel=='Demo':
-        kind=st.selectbox('Clothing type',['All clothing']+sorted(rows.subcategory.unique()))
-        if kind!='All clothing':
-            rows=rows[rows.subcategory==kind]
-        columns=['reviewer_code','subcategory','stars','comment_text','garment_size','age_band','region','item_code','origin']
-    elif channel=='App':
+    if channel=='App':
         columns=['reviewer_code','comment_text','view_locale','votes']
         st.caption('Local codes replace aliases. Language describes the app view.')
     else:
         columns=['review_id','category','subcategory','comment_text']
         st.caption('These are original opinion phrases. Product users were not supplied. Categories are inferred from clues.')
-    query=st.text_input('Search comments, item or reviewer code').strip()
+    query=st.text_input('Search comments, category or reviewer code').strip()
     if query:
         rows=rows[rows[columns].fillna('').astype(str).apply(lambda c:c.str.contains(query,case=False,regex=False)).any(axis=1)]
-    rows=rows.sort_values('review_id',ascending=channel!='Demo')
-    st.caption(f'{len(rows):,} records'+(f' · {rows.reviewer_code.nunique()} fictional reviewers' if channel=='Demo' else ''))
+    rows=rows.sort_values('review_id',key=lambda ids:ids.str[1:].astype(int))
+    st.caption(f'{len(rows):,} records')
     if len(rows):
         st.write(rows.iloc[0].comment_text)
     st.dataframe(rows[columns],hide_index=True,use_container_width=True,
                  column_config={'comment_text':st.column_config.TextColumn('Comment',width='large')})
-
-
