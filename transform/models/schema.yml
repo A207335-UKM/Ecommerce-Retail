@@ -2,7 +2,7 @@ version: 2
 sources:
   - name: silver
     schema: silver
-    tables: [{name: reviews}]
+    tables: [{name: reviews}, {name: review_context}]
 models:
   - name: dim_date
     columns:
@@ -26,7 +26,7 @@ models:
         tests:
           - not_null
           - relationships: {to: "ref('dim_channel')", field: channel_id}
-          - accepted_values: {values: [App, Product]}
+          - accepted_values: {values: [App, Product, Demo]}
       - name: date_id
         tests:
           - relationships: {to: "ref('dim_date')", field: date_id}

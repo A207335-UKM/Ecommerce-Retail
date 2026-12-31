@@ -20,6 +20,6 @@ def score():
         out.writeheader()
         out.writerows(rows)
     n=sum(r['match'] for r in rows)
-    viewed=sum("AI suggestion viewed" in r["notes"] for r in rows)
-    return f'AI hints viewed on {viewed} rows. {n}/40 matched ({n/40:.1%}). Product {sum(r["match"] for r in rows if r["review_id"].startswith("P"))}/32. App {sum(r["match"] for r in rows if r["review_id"].startswith("A"))}/8.'
+    viewed=sum("suggestion viewed" in r["notes"] for r in rows)
+    return f'Prior suggestions viewed on {viewed} rows. {n}/40 matched ({n/40:.1%}). Product {sum(r["match"] for r in rows if r["review_id"].startswith("P"))}/32. App {sum(r["match"] for r in rows if r["review_id"].startswith("A"))}/8.'
 if __name__=='__main__': print(score())

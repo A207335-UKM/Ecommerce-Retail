@@ -7,13 +7,28 @@ class Checks(unittest.TestCase):
         self.h=json.dumps({'data':events}).encode()
     def test_counts(self):
         d=clean(self.w,self.h)
-        self.assertEqual((len(d),sum(d.neg>0),d.holiday.notna().sum()),(94,20,3))
-        self.assertFalse({'alias_key','masked_alias','view_locale'} & set(d.columns))
+        self.assertEqual((len(d[d.channel!="Demo"]),sum(d.neg>0),d.holiday.notna().sum()),(94,20,3))
+        self.assertFalse({'reviewer_ref','masked_alias','view_locale'} & set(d.columns))
+    def test_simulation(self):
+        self.assertEqual(len(clean(self.w,self.h)),1294)
+        d=context(self.w)
+        self.assertEqual(d[d.origin=='Simulated'].reviewer_code.nunique(),400)
+        self.assertEqual((d.category=='Unknown').sum(),64)
+        self.assertTrue(d[d.review_id.str.startswith('P')].reviewer_code.isna().all())
+    def test_wrong_origin(self):
+        self.w['DemoReviews'].loc[0,'origin']='Original'
+        self.assertRaises(ValueError,clean,self.w,self.h)
+    def test_wrong_user(self):
+        self.w['DemoReviews'].loc[0,'user_id']='APP001'
+        self.assertRaises(ValueError,clean,self.w,self.h)
+    def test_wrong_category(self):
+        self.w['Products'].loc[0,'category']='Clothing'
+        self.assertRaises(ValueError,clean,self.w,self.h)
     def test_bad_vote(self):
         self.w['Users'].loc[0,'helpful_votes']=-1
         self.assertRaises(ValueError,clean,self.w,self.h)
     def test_duplicate(self):
-        self.w['Apps'].loc[0,'alias_key']=self.w['Apps'].loc[1,'alias_key']
+        self.w['Apps'].loc[0,'reviewer_ref']=self.w['Apps'].loc[1,'reviewer_ref']
         self.assertRaises(ValueError,clean,self.w,self.h)
     def test_missing_event_data(self):
         self.assertRaises(ValueError,clean,self.w,b'{"data":[]}')

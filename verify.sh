@@ -28,10 +28,17 @@ from streamlit.testing.v1 import AppTest
 app=AppTest.from_file("/opt/pilot/dashboard.py").run(timeout=45)
 assert not app.exception
 print("Streamlit metrics:",[x.value for x in app.metric])
-print("Near holiday:",app.dataframe[0].value.n.sum())
+assert app.metric[0].value=="86"
+assert app.selectbox[0].value=="All clothing"
+app.selectbox[0].set_value("Dresses").run(timeout=45)
+assert not app.exception and app.metric[3].value=="145"
+print("Simulated dresses:",app.metric[3].value)
+assert next(x.value for x in app.dataframe if "segment" not in x.value and "holiday" in x.value).n.sum()==3
+print("Near holiday:",next(x.value for x in app.dataframe if "segment" not in x.value and "holiday" in x.value).n.sum())
 app.radio[0].set_value("Outside").run(timeout=45)
 assert not app.exception
-print("Outside:",app.dataframe[0].value.n.sum())'
+print("Outside:",next(x.value for x in app.dataframe if "segment" not in x.value and "holiday" in x.value).n.sum())
+assert next(x.value for x in app.dataframe if "segment" not in x.value and "holiday" in x.value).n.sum()==5'
 curl -fsS http://localhost:8501/_stcore/health
 echo
 echo "Verified $id. Open private port 8501 to view the dashboard."

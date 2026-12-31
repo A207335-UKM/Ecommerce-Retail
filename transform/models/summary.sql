@@ -10,4 +10,5 @@ from {{ ref('fct_review') }} f
 join {{ ref('dim_channel') }} c using(channel_id)
 join {{ ref('dim_topic') }} t using(topic_id)
 left join {{ ref('dim_date') }} d using(date_id)
+where c.channel_name in ('Product','App')
 group by 1,2,3,4
